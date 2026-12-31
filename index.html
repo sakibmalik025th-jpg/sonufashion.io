@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SONUFASHION.IN | Premium Fashion</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#080808;color:white;
+}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:20px 6%;
+ background:#111;
+ position:sticky;top:0;z-index:10;
+}
+.logo{font-size:25px;font-weight:bold;letter-spacing:2px}
+.logo span{color:#d5ad62}
+nav a{
+ color:white;text-decoration:none;
+ margin-left:20px;font-size:13px;
+}
+.hero{
+ min-height:580px;
+ display:flex;align-items:center;
+ justify-content:space-around;
+ padding:50px 7%;
+ background:linear-gradient(110deg,#080808,#242424);
+}
+.hero h1{font-size:55px;line-height:1.2}
+.hero h1 span{color:#d5ad62}
+.hero p{color:#bbb;margin:20px 0}
+.btn{
+ background:#d5ad62;color:#111;
+ padding:14px 25px;border:0;
+ font-weight:bold;cursor:pointer;
+ text-decoration:none;display:inline-block;
+}
+.hero img{
+ width:40%;max-height:460px;
+ object-fit:cover;border-radius:10px;
+ transform:perspective(800px) rotateY(-8deg);
+ transition:.5s;
+}
+.hero img:hover{transform:perspective(800px) rotateY(0deg) scale(1.04)}
+h2{text-align:center;margin:55px 0 30px;font-size:32px}
+h2 span{color:#d5ad62}
+.categories,.products{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:20px;padding:0 6%;
+}
+.category{
+ position:relative;overflow:hidden;height:280px;
+}
+.category img{
+ width:100%;height:100%;object-fit:cover;
+ transition:.5s;
+}
+.category:hover img{transform:scale(1.08)}
+.category h3{
+ position:absolute;bottom:20px;left:20px;
+ background:#000b;padding:12px 20px;
+}
+.products{grid-template-columns:repeat(3,1fr)}
+.product{
+ background:#171717;padding:12px;
+ text-align:center;border:1px solid #333;
+}
+.product img{width:100%;height:240px;object-fit:cover}
+.product h3{margin:12px}
+.price{color:#d5ad62;margin:10px}
+.product button{margin:10px}
+footer{
+ text-align:center;padding:40px;
+ background:#111;margin-top:60px;color:#aaa;
+}
+@media(max-width:650px){
+ header{padding:15px;flex-wrap:wrap}
+ nav{margin-top:15px}
+ nav a{margin:5px;font-size:11px}
+ .hero{flex-direction:column;text-align:center}
+ .hero h1{font-size:38px}
+ .hero img{width:90%;margin-top:30px}
+ .categories{grid-template-columns:1fr}
+ .products{grid-template-columns:repeat(2,1fr);padding:0 3%;gap:10px}
+ .product img{height:170px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">SONU<span>FASHION</span></div>
+<nav>
+<a href="#home">HOME</a>
+<a href="#ladies">LADIES</a>
+<a href="#gents">GENTS</a>
+<a href="#products">SHOP</a>
+<a href="#cart">CART 🛒 <span id="count">0</span></a>
+</nav>
+</header>
+
+<section class="hero" id="home">
+<div>
+<h1>YOUR STYLE<br>YOUR <span>IDENTITY</span></h1>
+<p>Discover the future of premium fashion.</p>
+<a href="#products" class="btn">EXPLORE COLLECTION</a>
+</div>
+<img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=700" alt="Fashion Model">
+</section>
+
+<h2>OUR <span>COLLECTIONS</span></h2>
+
+<section class="categories">
+<div class="category" id="ladies">
+<img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=700" alt="Ladies Fashion">
+<h3>👗 LADIES COLLECTION</h3>
+</div>
+<div class="category" id="gents">
+<img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700" alt="Gents Fashion">
+<h3>👔 GENTS COLLECTION</h3>
+</div>
+</section>
+
+<h2>NEW <span>ARRIVALS</span></h2>
+
+<section class="products" id="products">
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=500" alt="Ladies Dress">
+<h3>Ladies Fashion Dress</h3>
+<div class="price">₹999</div>
+<button class="btn" onclick="addCart()">ADD TO CART</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500" alt="T Shirt">
+<h3>Premium T-Shirt</h3>
+<div class="price">₹599</div>
+<button class="btn" onclick="addCart()">ADD TO CART</button>
+</div>
+
+<div class="product">
+<img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=500" alt="Jeans">
+<h3>Premium Jeans</h3>
+<div class="price">₹1299</div>
+<button class="btn" onclick="addCart()">ADD TO CART</button>
+</div>
+
+</section>
+
+<h2 id="cart">YOUR <span>SHOPPING CART</span></h2>
+<p style="text-align:center;font-size:22px">Total Items: <span id="total">0</span></p>
+
+<footer>
+<h2>SONU<span>FASHION.IN</span></h2>
+<p>Premium Fashion | Ladies & Gents Collection</p>
+<p>© 2026 SONUFASHION.IN All Rights Reserved</p>
+</footer>
+
+<script>
+let cart=0;
+function addCart(){
+cart++;
+document.getElementById("count").innerText=cart;
+document.getElementById("total").innerText=cart;
+alert("Product added to cart!");
+}
+</script>
+
+</body>
+</html>
