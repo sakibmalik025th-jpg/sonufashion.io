@@ -1,161 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SONUFASHION.IN 3D Fashion</title>
-
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SONUFASHION.IN</title>
+<meta name="claude:search" content="A preview fashion store for SONUFASHION.IN with ladies and gents collections, cart, wishlist, WhatsApp ordering and a 3D model file viewer. Products and prices are samples. Black, ivory and gold design.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500;700&family=Jost:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#101010;
- color:white;
- font-family:Arial,sans-serif;
- text-align:center;
+:root{--bg:#faf8f4;--fg:#000;--card:#fff;--gold:#8a6a22;--line:#ddd5c6;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--fg:#f6f1e6;--card:#171512;--gold:#d5b260;--line:#37322a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--fg:#f6f1e6;--card:#171512;--gold:#d5b260;--line:#37322a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:300 16px/1.6 Jost,sans-serif}
+h1,h2,h3{font-family:'Bodoni Moda',serif;line-height:1.15;margin:.8em 0 .4em}h1{font-size:clamp(2.4rem,11vw,5rem)}
+a{color:inherit}header,main,footer{max-width:1100px;margin:auto;padding:14px 16px}
+nav{display:flex;gap:16px;overflow-x:auto;white-space:nowrap}nav a{text-decoration:none;padding:6px 0}
+.brand{font:700 1.4rem 'Bodoni Moda',serif;color:var(--gold);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.p{text-decoration:none}.art{aspect-ratio:3/4;display:grid;place-items:center;border-radius:80px 80px 2px 2px;font:500 1.3rem 'Bodoni Moda',serif;color:#fff;text-shadow:0 1px 4px #000}
+button,.btn,input,select,textarea{font:inherit;padding:10px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:2px}
+button,.btn{cursor:pointer;text-decoration:none;display:inline-block;margin:4px 4px 4px 0}.gold{background:var(--fg);color:var(--bg);border-color:var(--gold)}.on{border:2px solid var(--gold)}
+input,select,textarea{width:100%;margin:4px 0}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0;flex-wrap:wrap}
+s{opacity:.6}#v{height:60vh;background:var(--card);touch-action:none}footer{border-top:1px solid var(--line);margin-top:40px}footer a{margin-right:14px;display:inline-block}
+</style></head><body>
+<header><a class="brand" href="#home">SONUFASHION.IN</a><nav>
+<a href="#shop">Shop</a><a href="#ladies">Ladies</a><a href="#gents">Gents</a><a href="#studio">3D studio</a><a href="#wishlist">Wishlist</a><a href="#cart">Cart (<span id="n">0</span>)</a></nav>
+<small>Preview store: products and prices are samples.</small></header>
+<main id="m"></main>
+<footer><a href="#about">About</a><a href="#contact">Contact</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="#returns">Returns</a><a href="#shipping">Shipping</a><p>© Sonu Malik, SONUFASHION.IN</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const WHATSAPP=''; // owner's number with country code, e.g. 91XXXXXXXXXX
+const L='Sarees,Suits,Kurtis,Dresses,Western Wear,Jeans,Tops,Party Wear,Wedding Collection,Footwear,Accessories'.split(',');
+const G='Shirts,T-Shirts,Jeans,Trousers,Suits,Jackets,Traditional Wear,Shoes,Watches,Accessories'.split(',');
+const LP=[2499,2199,999,1799,1599,1299,699,2999,8999,1499,499],GP=[1199,599,1499,1299,5999,2799,1999,2299,2499,499];
+const P=[...L.map((c,i)=>({g:'ladies',c,price:LP[i]})),...G.map((c,i)=>({g:'gents',c,price:GP[i]}))].map((p,i)=>({...p,id:i,
+name:(p.g=='ladies'?'Ladies ':'Gents ')+p.c,mrp:Math.round(p.price*1.3),
+sizes:/Saree|Watch|Access/.test(p.c)?['Free size']:/Shoes|Foot/.test(p.c)?['6','7','8','9','10']:['S','M','L','XL','XXL'],
+fabric:/Watch|Access|Shoes|Foot/.test(p.c)?'Material to be confirmed':'Fabric to be confirmed'}));
+const COL={Black:'#171717',Maroon:'#6d1a2c',Navy:'#1d2b53',Gold:'#9b7a2f'};
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cart=get('cart'),wish=get('wish'),coupon=0,sel={},stop;
+const $=s=>document.querySelector(s),rs=n=>'₹'+n.toLocaleString('en-IN');
+const wa=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const card=p=>`<a class="p" href="#p-${p.id}"><div class="art" style="background:${Object.values(COL)[p.id%4]}">${p.c}</div>${p.name}<br><b>${rs(p.price)}</b> <s>${rs(p.mrp)}</s></a>`;
+const grid=a=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p>Nothing here yet. <a href="#shop">Browse the shop</a>.</p>';
+function totals(){const s=cart.reduce((a,x)=>a+P[x.id].price*x.q,0),d=Math.round(s*coupon),del=!s||s-d>=1999?0:99;return{s,d,del,t:s-d+del}}
+const summary=()=>{const t=totals();return`<p>Subtotal ${rs(t.s)}<br>Discount ${rs(t.d)}<br>Delivery ${rs(t.del)} (free from ₹1,999)<br><b>Total ${rs(t.t)}</b></p>`};
+const text={about:'SONUFASHION.IN is a fashion store owned by Sonu Malik. Your style, your identity.',
+privacy:'Draft for owner review. We use your name, phone, email and address only to fulfil orders. Cart and wishlist stay in this browser. Order details go to WhatsApp only when you send them.',
+terms:'Draft for owner review. An order is confirmed only after the store replies on WhatsApp. Prices and stock may change before confirmation.',
+returns:'Draft for owner review. Request a return within 7 days of delivery for unused items with tags. Refunds follow inspection.',
+shipping:'Draft for owner review. Delivery costs ₹99, free on orders of ₹1,999 or more. Delivery time is confirmed on WhatsApp.'};
+function view(){
+if(stop){stop();stop=0}
+const h=location.hash.slice(1)||'home',m=$('#m');$('#n').textContent=cart.reduce((a,x)=>a+x.q,0);
+const title=t=>`<h2>${t}</h2>`;
+if(h=='home')m.innerHTML=`<h1>Your style,<br>your identity.</h1><p>Ethnic and western fashion for women and men.</p><a class="btn gold" href="#ladies">Shop ladies</a><a class="btn" href="#gents">Shop gents</a>${title('Featured for her')}${grid(P.slice(0,4))}${title('Featured for him')}${grid(P.slice(11,15))}<p>Use code <b>SONU10</b> for 10% off.</p>`;
+else if(h=='shop'){m.innerHTML=title('Shop')+'<input id="q" placeholder="Search products" aria-label="Search products"><div id="r">'+grid(P)+'</div>';$('#q').oninput=e=>$('#r').innerHTML=grid(P.filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase())))}
+else if(h=='ladies'||h=='gents')m.innerHTML=title(h=='ladies'?'Ladies collection':'Gents collection')+grid(P.filter(p=>p.g==h));
+else if(h=='wishlist')m.innerHTML=title('Wishlist')+grid(wish.map(i=>P[i]));
+else if(h.startsWith('p-')&&P[h.slice(2)]){const p=P[h.slice(2)];if(sel.id!=p.id)sel={id:p.id,size:p.sizes[0],col:'Black'};
+const opts=(k,a)=>a.map(v=>`<button data-${k}="${v}" class="${sel[k]==v?'on':''}" aria-pressed="${sel[k]==v}">${v}</button>`).join('');
+m.innerHTML=`<div class="art" style="background:${COL[sel.col]};max-width:320px">${p.c}</div>${title(p.name)}<p><b>${rs(p.price)}</b> <s>${rs(p.mrp)}</s></p><p>Sample listing. ${p.fabric}. Availability confirmed on WhatsApp. No reviews yet.</p><div>Size<br>${opts('size',p.sizes)}</div><div>Colour<br>${opts('col',Object.keys(COL))}</div><button class="gold" data-add>Add to cart</button><button data-buy>Buy now</button><button data-wish>${wish.includes(p.id)?'Remove from wishlist':'Save to wishlist'}</button><a class="btn" target="_blank" rel="noopener" href="${wa(`Enquiry: ${p.name}, ${sel.col}, size ${sel.size}, ${rs(p.price)}`)}">Ask or share on WhatsApp</a>`}
+else if(h=='cart'){m.innerHTML=title('Cart')+(cart.length?cart.map((x,i)=>`<div class="row"><span>${P[x.id].name}<br><small>${x.col}, ${x.size}</small></span><span><button data-q="${i},-1" aria-label="Less">−</button> ${x.q} <button data-q="${i},1" aria-label="More">+</button><button data-del="${i}">Remove</button></span></div>`).join('')+`<input id="c" placeholder="Coupon code" aria-label="Coupon code"><button data-coupon>Apply coupon</button> <span id="cm">${coupon?'SONU10 applied':''}</span>${summary()}<a class="btn gold" href="#checkout">Checkout</a>`:'<p>Your cart is empty. <a href="#shop">Browse the shop</a>.</p>')}
+else if(h=='checkout'&&cart.length){m.innerHTML=title('Checkout')+`<form id="f"><input name="Name" placeholder="Full name" required><input name="Mobile" placeholder="Mobile number" inputmode="numeric" pattern="[6-9][0-9]{9}" title="10-digit mobile number" required><input name="Email" type="email" placeholder="Email" required><textarea name="Address" placeholder="Delivery address" required></textarea><input name="State" placeholder="State" required><input name="PIN" placeholder="PIN code" pattern="[1-9][0-9]{5}" title="6-digit PIN" required><p>Payment: Cash on Delivery</p>${summary()}<button class="gold">Review order</button></form><div id="done"></div>`;
+$('#f').onsubmit=e=>{e.preventDefault();const t=totals(),msg='New COD order\n'+cart.map(x=>`${P[x.id].name}, ${x.col}, ${x.size} × ${x.q}`).join('\n')+`\nTotal ${rs(t.t)}\n`+[...new FormData(e.target)].map(a=>a.join(': ')).join('\n');$('#done').innerHTML=`<p>Your order is not placed yet. Send it on WhatsApp and wait for the store to confirm.</p><a class="btn gold" target="_blank" rel="noopener" href="${wa(msg)}">Send order on WhatsApp</a>`}}
+else if(h=='studio'){m.innerHTML=title('3D studio')+'<p>Open a .glb model file from your device, then drag to rotate and pinch to zoom. This is a 3D preview, not a virtual try-on.</p><input type="file" id="file" accept=".glb" aria-label="Choose a GLB file"><p id="st">No model loaded.</p><div id="v"></div>';studio()}
+else if(h=='contact')m.innerHTML=title('Contact us')+`<a class="btn gold" target="_blank" rel="noopener" href="${wa('Hello SONUFASHION.IN')}">Message on WhatsApp</a>`;
+else if(text[h])m.innerHTML=title({about:'About us',privacy:'Privacy policy',terms:'Terms and conditions',returns:'Return and refund policy',shipping:'Shipping policy'}[h])+`<p>${text[h]}</p>`;
+else m.innerHTML=title('Checkout')+'<p>Add something to your cart first. <a href="#shop">Browse the shop</a>.</p>';
 }
-header{
- padding:20px;
- background:#050505;
- border-bottom:2px solid gold;
+function studio(){
+if(!window.THREE){$('#st').textContent='The 3D viewer did not load. Check your connection and reload.';return}
+window.createImageBitmap=undefined;
+const el=$('#v'),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.outputEncoding=THREE.sRGBEncoding;r.setSize(el.clientWidth,el.clientHeight);el.append(r.domElement);
+const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(35,el.clientWidth/el.clientHeight,.01,1000),o=new THREE.OrbitControls(c,r.domElement);
+s.add(new THREE.HemisphereLight(0xffffff,0x444444,1.2));const d=new THREE.DirectionalLight(0xffffff,1);d.position.set(2,4,3);s.add(d);
+let model,id;(function loop(){id=requestAnimationFrame(loop);r.render(s,c)})();
+stop=()=>{cancelAnimationFrame(id);r.dispose()};
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const fail=()=>$('#st').textContent='Could not open this file. Choose a self-contained, uncompressed .glb.';
+try{new THREE.GLTFLoader().parse(await f.arrayBuffer(),'',g=>{if(model)s.remove(model);model=g.scene;s.add(model);const b=new THREE.Box3().setFromObject(model),z=b.getSize(new THREE.Vector3()),k=b.getCenter(new THREE.Vector3()),dist=Math.max(z.x,z.y,z.z)*2;o.target.copy(k);c.position.set(k.x,k.y,k.z+dist);c.near=dist/100;c.far=dist*10;c.updateProjectionMatrix();o.update();$('#st').textContent=f.name},fail)}catch(x){fail()}}
 }
-h1{color:gold;margin:0}
-#viewer{
- width:100%;
- height:500px;
-}
-.info{padding:20px}
-button{
- padding:13px 25px;
- margin:8px;
- background:gold;
- border:0;
- border-radius:6px;
- font-weight:bold;
- cursor:pointer;
-}
-</style>
-
-<script type="importmap">
-{
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
- }
-}
-</script>
-</head>
-
-<body>
-
-<header>
-<h1>SONUFASHION.IN</h1>
-<p>YOUR STYLE, YOUR IDENTITY</p>
-</header>
-
-<h2>3D FASHION MODEL</h2>
-<p>Drag your finger to rotate the model.</p>
-
-<div id="viewer"></div>
-
-<div class="info">
-<h2>Premium Fashion Collection</h2>
-<p>Explore our 3D fashion experience.</p>
-<button onclick="rotateModel()">ROTATE MODEL</button>
-<button onclick="resetModel()">RESET VIEW</button>
-</div>
-
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-
-const container=document.getElementById('viewer');
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x202020);
-
-const camera=new THREE.PerspectiveCamera(
-45,container.clientWidth/container.clientHeight,0.1,100
-);
-camera.position.set(0,1.5,6);
-
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(container.clientWidth,container.clientHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-container.appendChild(renderer.domElement);
-
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-controls.target.set(0,1.5,0);
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x555555,2));
-
-const light=new THREE.DirectionalLight(0xffffff,3);
-light.position.set(3,5,5);
-scene.add(light);
-
-const model=new THREE.Group();
-
-function part(w,h,d,color,x,y,z){
- const geometry=new THREE.BoxGeometry(w,h,d);
- const material=new THREE.MeshStandardMaterial({color});
- const mesh=new THREE.Mesh(geometry,material);
- mesh.position.set(x,y,z);
- model.add(mesh);
-}
-
-function sphere(r,color,x,y,z){
- const geometry=new THREE.SphereGeometry(r,32,32);
- const material=new THREE.MeshStandardMaterial({color});
- const mesh=new THREE.Mesh(geometry,material);
- mesh.position.set(x,y,z);
- model.add(mesh);
-}
-
-const skin=0xd8a078;
-const shirt=0x171717;
-const pants=0x202d48;
-
-sphere(0.35,skin,0,2.65,0);
-sphere(0.35,0x17100c,0,2.86,0);
-part(0.22,0.3,0.22,skin,0,2.25,0);
-
-part(0.95,1.25,0.45,shirt,0,1.55,0);
-part(0.25,1.05,0.28,shirt,-0.65,1.55,0);
-part(0.25,1.05,0.28,shirt,0.65,1.55,0);
-
-sphere(0.15,skin,-0.65,0.95,0);
-sphere(0.15,skin,0.65,0.95,0);
-
-part(0.38,1.3,0.4,pants,-0.25,0.25,0);
-part(0.38,1.3,0.4,pants,0.25,0.25,0);
-
-part(0.42,0.2,0.65,0x111111,-0.25,-0.45,0.12);
-part(0.42,0.2,0.65,0x111111,0.25,-0.45,0.12);
-
-scene.add(model);
-
-function animate(){
- requestAnimationFrame(animate);
- controls.update();
- renderer.render(scene,camera);
-}
-animate();
-
-window.rotateModel=function(){
- model.rotation.y+=Math.PI/2;
-};
-
-window.resetModel=function(){
- model.rotation.y=0;
- controls.reset();
-};
-
-window.addEventListener('resize',()=>{
- camera.aspect=container.clientWidth/container.clientHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(container.clientWidth,container.clientHeight);
-});
-</script>
-
-</body>
-</html>
+$('#m').onclick=e=>{const b=e.target.closest('button');if(!b||b.form)return;const d=b.dataset;
+if(d.size)sel.size=d.size;else if(d.col)sel.col=d.col;
+else if('add'in d||'buy'in d){const x=cart.find(x=>x.id==sel.id&&x.size==sel.size&&x.col==sel.col);x?x.q++:cart.push({...sel,q:1});put('cart',cart);if('buy'in d){location.hash='checkout';return}view();$('[data-add]').textContent='Added to cart';return}
+else if('wish'in d){wish=wish.includes(sel.id)?wish.filter(i=>i!=sel.id):[...wish,sel.id];put('wish',wish)}
+else if(d.q){const[i,n]=d.q.split(',').map(Number);cart[i].q=Math.max(1,cart[i].q+n);put('cart',cart)}
+else if(d.del){cart.splice(d.del,1);put('cart',cart)}
+else if('coupon'in d){const ok=$('#c').value.trim().toUpperCase()=='SONU10';coupon=ok?.1:0;view();if(!ok)$('#cm').textContent='That code is not valid. Try SONU10.';return}
+view()};
+addEventListener('hashchange',()=>{view();scrollTo(0,0)});view();
+</script></body></html>
